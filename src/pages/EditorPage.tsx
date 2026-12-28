@@ -183,8 +183,8 @@ export function EditorPage() {
             <InvoiceEditor />
           </div>
         ) : null}
-        <div className={`print-root min-w-0 overflow-x-hidden ${!previewMode && mobilePane === "edit" ? "hidden lg:block" : ""}`}>
-          <div className="lg:sticky lg:top-20">
+        <div className={`print-root w-full min-w-0 max-w-full overflow-x-hidden ${!previewMode && mobilePane === "edit" ? "hidden lg:block" : ""}`}>
+          <div className="w-full min-w-0 lg:sticky lg:top-20">
             <ScaledPreview invoice={invoice} dateFormat={settings.dateFormat} />
           </div>
         </div>

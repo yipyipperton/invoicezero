@@ -59,7 +59,7 @@ export function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen overflow-x-hidden bg-background">
       <header className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4">
         <Wordmark />
         <div className="flex items-center gap-2">
@@ -72,7 +72,7 @@ export function LandingPage() {
         </div>
       </header>
 
-      <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-10 md:py-16 lg:grid-cols-2">
+      <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-10 md:py-16 lg:grid-cols-2 [&>*]:min-w-0">
         <div>
           <p className="text-sm text-muted-foreground">Professional invoices. Zero friction.</p>
           <h1 className="mt-3 max-w-xl text-[2rem] font-semibold tracking-tight sm:text-4xl md:text-5xl">
@@ -90,8 +90,8 @@ export function LandingPage() {
             </Button>
           </div>
         </div>
-        <div className="max-w-full overflow-hidden rounded-2xl border border-border bg-muted p-3 sm:p-4">
-          <div className="max-h-[420px] overflow-hidden">
+        <div className="min-w-0 max-w-full overflow-hidden rounded-2xl border border-border bg-muted p-3 sm:p-4">
+          <div className="max-h-[420px] min-w-0 overflow-hidden">
             <ScaledPreview invoice={sample} dateFormat="D MMM YYYY" />
           </div>
         </div>
@@ -102,12 +102,12 @@ export function LandingPage() {
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
           Each layout is structurally different. Choose one, then change colour, type, and paper size.
         </p>
-        <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-8 grid min-w-0 gap-5 md:grid-cols-2 xl:grid-cols-3">
           {TEMPLATE_IDS.map((id) => {
             const preview = { ...sample, templateId: id };
             return (
-              <article key={id} className="rounded-xl border border-border bg-surface p-4">
-                <div className="h-56 max-w-full overflow-hidden rounded-lg border border-border bg-muted">
+              <article key={id} className="min-w-0 rounded-xl border border-border bg-surface p-4">
+                <div className="aspect-[4/5] w-full min-w-0 overflow-hidden rounded-lg border border-border bg-muted">
                   <ScaledPreview invoice={preview} dateFormat="D MMM YYYY" />
                 </div>
                 <h3 className="mt-3 font-semibold">{TEMPLATE_META[id].name}</h3>

@@ -161,6 +161,10 @@ body {
   min-height: 1123px;
 }
 
+.invoice-paper {
+  max-width: none;
+}
+
 @media print {
   body {
     background: white;
