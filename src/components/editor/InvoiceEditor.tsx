@@ -360,7 +360,7 @@ export function InvoiceEditor() {
                 </div>
                 <div className="md:col-span-2">
                   <Field label="Amount">
-                    <div className="flex h-9 items-center text-sm">
+                    <div className="flex h-11 items-center text-base sm:h-9 sm:text-sm">
                       {formatMoney(totals.lines[index]?.amountMinor ?? 0n, invoice.currency)}
                     </div>
                   </Field>

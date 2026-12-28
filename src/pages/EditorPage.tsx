@@ -109,7 +109,7 @@ export function EditorPage() {
   }
 
   return (
-    <div>
+    <div className="pb-20 sm:pb-0">
       {recoveredDraft && recoveredDraft.id !== invoice.id ? (
         <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface px-4 py-3 text-sm">
           <span>A recovered draft is available for {recoveredDraft.number}.</span>
@@ -146,40 +146,58 @@ export function EditorPage() {
           <Button variant="secondary" size="icon" onClick={redo} aria-label="Redo">
             <Redo2 className="h-4 w-4" />
           </Button>
-          <Button variant="secondary" onClick={() => setPreviewMode(!previewMode)}>
+          <Button className="hidden lg:inline-flex" variant="secondary" onClick={() => setPreviewMode(!previewMode)}>
             {previewMode ? "Exit preview" : "Preview"}
           </Button>
           <Button variant="secondary" onClick={() => window.print()}>
             <Printer className="h-4 w-4" />
             Print
           </Button>
-          <Button onClick={() => void downloadInvoicePdf(invoice, settings.dateFormat)}>
+          <Button className="hidden sm:inline-flex" onClick={() => void downloadInvoicePdf(invoice, settings.dateFormat)}>
             <Download className="h-4 w-4" />
             Download PDF
           </Button>
         </div>
       </div>
 
-      <div className="no-print mb-3 flex gap-2 lg:hidden">
-        <Button variant={mobilePane === "edit" ? "default" : "secondary"} onClick={() => setMobilePane("edit")}>
-          Editor
-        </Button>
-        <Button variant={mobilePane === "preview" ? "default" : "secondary"} onClick={() => setMobilePane("preview")}>
+      <div className="no-print mb-3 grid grid-cols-2 gap-1 rounded-xl bg-muted p-1 lg:hidden">
+        <button
+          type="button"
+          className={`min-h-11 rounded-lg text-sm font-medium ${mobilePane === "edit" ? "bg-surface text-foreground shadow-sm" : "text-muted-foreground"}`}
+          onClick={() => setMobilePane("edit")}
+        >
+          Edit
+        </button>
+        <button
+          type="button"
+          className={`min-h-11 rounded-lg text-sm font-medium ${mobilePane === "preview" ? "bg-surface text-foreground shadow-sm" : "text-muted-foreground"}`}
+          onClick={() => setMobilePane("preview")}
+        >
           Preview
-        </Button>
+        </button>
       </div>
 
-      <div className={`grid gap-6 ${previewMode ? "" : "lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)]"}`}>
+      <div className={`grid min-w-0 gap-6 ${previewMode ? "" : "lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)]"}`}>
         {!previewMode ? (
-          <div className={mobilePane === "preview" ? "hidden lg:block" : ""}>
+          <div className={`min-w-0 ${mobilePane === "preview" ? "hidden lg:block" : ""}`}>
             <InvoiceEditor />
           </div>
         ) : null}
-        <div className={`print-root overflow-auto ${!previewMode && mobilePane === "edit" ? "hidden lg:block" : ""}`}>
-          <div className="origin-top-left lg:sticky lg:top-20">
+        <div className={`print-root min-w-0 overflow-x-hidden ${!previewMode && mobilePane === "edit" ? "hidden lg:block" : ""}`}>
+          <div className="lg:sticky lg:top-20">
             <ScaledPreview invoice={invoice} dateFormat={settings.dateFormat} />
           </div>
         </div>
+      </div>
+
+      <div
+        className="no-print fixed inset-x-0 z-20 border-t border-border bg-background/95 p-3 backdrop-blur sm:hidden"
+        style={{ bottom: "calc(3.5rem + env(safe-area-inset-bottom))" }}
+      >
+        <Button className="w-full" onClick={() => void downloadInvoicePdf(invoice, settings.dateFormat)}>
+          <Download className="h-4 w-4" />
+          Download PDF
+        </Button>
       </div>
 
       <Dialog

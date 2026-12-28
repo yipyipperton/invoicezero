@@ -87,6 +87,14 @@ export function SettingsPage() {
       </section>
 
       <section className="rounded-xl border border-border bg-surface p-4">
+        <h2 className="text-sm font-semibold">Add to Home Screen</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          On iPhone, open InvoiceZero in Safari, tap Share, then Add to Home Screen. The app opens
+          full-screen and keeps working offline after the first load. Your invoices stay on this device.
+        </p>
+      </section>
+
+      <section className="rounded-xl border border-border bg-surface p-4">
         <h2 className="text-sm font-semibold">Backup and restore</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Export includes invoices, business profiles, client profiles, and settings. Import validates the file before applying it.
@@ -101,7 +109,7 @@ export function SettingsPage() {
               { value: "merge", label: "Merge with current data" },
               { value: "replace", label: "Replace current data" },
             ]}
-            className="w-56"
+            className="w-full sm:w-56"
           />
           <Button variant="secondary" onClick={() => fileRef.current?.click()}>
             Import JSON backup

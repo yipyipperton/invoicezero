@@ -30,8 +30,11 @@ export function ScaledPreview({
   }, [paperWidth]);
 
   return (
-    <div ref={frameRef} className="w-full overflow-hidden">
-      <div style={{ height: paperHeight * scale }}>
+    <div ref={frameRef} className="w-full max-w-full overflow-hidden">
+      <div
+        className="overflow-hidden"
+        style={{ width: paperWidth * scale, height: paperHeight * scale, maxWidth: "100%" }}
+      >
         <InvoicePreview invoice={invoice} dateFormat={dateFormat} scale={scale} />
       </div>
     </div>

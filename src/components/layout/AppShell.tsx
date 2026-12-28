@@ -31,8 +31,8 @@ export function AppShell() {
   return (
     <div className="min-h-screen bg-background">
       <header className="no-print sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between px-4">
-          <NavLink to="/" className="shrink-0">
+        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-2 px-4">
+          <NavLink to="/" className="min-w-0 shrink">
             <Wordmark />
           </NavLink>
           <nav className="hidden items-center gap-1 md:flex">
@@ -57,6 +57,7 @@ export function AppShell() {
               {resolved === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </Button>
             <Button
+              className="hidden sm:inline-flex"
               onClick={() => {
                 void createInvoice().then((invoice) => navigate(`/app/invoices/${invoice.id}`));
               }}
@@ -64,9 +65,28 @@ export function AppShell() {
               <Plus className="h-4 w-4" />
               New invoice
             </Button>
+            <Button
+              className="sm:hidden"
+              size="icon"
+              aria-label="New invoice"
+              onClick={() => {
+                void createInvoice().then((invoice) => navigate(`/app/invoices/${invoice.id}`));
+              }}
+            >
+              <Plus className="h-4 w-4" />
+            </Button>
           </div>
         </div>
-        <nav className="flex gap-1 overflow-x-auto border-t border-border px-3 py-2 md:hidden">
+      </header>
+      <main className="mx-auto max-w-[1440px] px-4 py-5 pb-28 md:py-6 md:pb-6">
+        <Outlet />
+      </main>
+      <nav
+        className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 backdrop-blur md:hidden"
+        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+        aria-label="Primary"
+      >
+        <div className="grid grid-cols-5">
           {links.map((link) => (
             <NavLink
               key={link.to}
@@ -74,20 +94,17 @@ export function AppShell() {
               end={link.end}
               className={({ isActive }) =>
                 cn(
-                  "inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs text-muted-foreground",
-                  isActive && "bg-muted text-foreground",
+                  "flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-[11px] text-muted-foreground",
+                  isActive && "text-foreground",
                 )
               }
             >
-              <link.icon className="h-3.5 w-3.5" />
+              <link.icon className="h-5 w-5" />
               {link.label}
             </NavLink>
           ))}
-        </nav>
-      </header>
-      <main className="mx-auto max-w-[1440px] px-4 py-6">
-        <Outlet />
-      </main>
+        </div>
+      </nav>
     </div>
   );
 }

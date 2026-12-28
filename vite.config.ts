@@ -20,20 +20,28 @@ export default defineConfig({
         short_name: "InvoiceZero",
         description:
           "Free, privacy-first invoice generator. Create professional invoices and download PDFs without an account.",
-        theme_color: "#171717",
+        theme_color: "#f6f5f2",
         background_color: "#f6f5f2",
         display: "standalone",
         start_url: "/",
+        scope: "/",
         icons: [
+          {
+            src: "/apple-touch-icon.png",
+            sizes: "180x180",
+            type: "image/png",
+          },
           {
             src: "/icon-192.png",
             sizes: "192x192",
             type: "image/png",
+            purpose: "any",
           },
           {
             src: "/icon-512.png",
             sizes: "512x512",
             type: "image/png",
+            purpose: "any",
           },
         ],
       },

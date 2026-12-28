@@ -14,10 +14,10 @@ const buttonVariants = cva(
         danger: "bg-danger text-white hover:opacity-90",
       },
       size: {
-        default: "h-9 px-3.5",
-        sm: "h-8 px-2.5 text-xs",
-        lg: "h-11 px-5",
-        icon: "h-9 w-9",
+        default: "h-11 px-3.5 sm:h-9",
+        sm: "h-11 px-3 text-sm sm:h-8 sm:px-2.5 sm:text-xs",
+        lg: "h-12 px-5 sm:h-11",
+        icon: "h-11 w-11 sm:h-9 sm:w-9",
       },
     },
     defaultVariants: {

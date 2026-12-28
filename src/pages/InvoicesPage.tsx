@@ -95,7 +95,58 @@ export function InvoicesPage() {
         </Field>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-border bg-surface">
+      <div className="space-y-3 md:hidden">
+        {filtered.length === 0 ? (
+          <p className="rounded-xl border border-border bg-surface p-6 text-sm text-muted-foreground">
+            No invoices match these filters.
+          </p>
+        ) : (
+          filtered.map((invoice) => {
+            const totals = calculateInvoice(invoice);
+            return (
+              <article key={invoice.id} className="rounded-xl border border-border bg-surface p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <Link to={`/app/invoices/${invoice.id}`} className="font-medium">
+                      {invoice.number}
+                    </Link>
+                    <p className="text-sm text-muted-foreground">
+                      {invoice.client.companyName || invoice.client.name || "Untitled client"}
+                    </p>
+                  </div>
+                  <div className="text-right text-sm">
+                    <div>{formatMoney(totals.grandTotalMinor, invoice.currency)}</div>
+                    <div className="capitalize text-muted-foreground">{effectiveStatus(invoice)}</div>
+                  </div>
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Button size="sm" variant="secondary" onClick={() => navigate(`/app/invoices/${invoice.id}`)}>
+                    Edit
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => {
+                      void duplicateInvoice(invoice.id).then((copy) => {
+                        if (copy) {
+                          navigate(`/app/invoices/${copy.id}`);
+                        }
+                      });
+                    }}
+                  >
+                    Duplicate
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => setPendingDelete(invoice.id)}>
+                    Delete
+                  </Button>
+                </div>
+              </article>
+            );
+          })
+        )}
+      </div>
+
+      <div className="hidden overflow-hidden rounded-xl border border-border bg-surface md:block">
         {filtered.length === 0 ? (
           <p className="p-6 text-sm text-muted-foreground">No invoices match these filters.</p>
         ) : (

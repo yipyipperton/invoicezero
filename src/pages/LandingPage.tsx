@@ -7,7 +7,7 @@ import { Button } from "../components/ui/button";
 import { createSampleInvoice, defaultSettings } from "../lib/defaults";
 import { TEMPLATE_META } from "../lib/templates";
 import { TEMPLATE_IDS } from "../types/models";
-import { InvoicePreview } from "../preview/InvoicePreview";
+import { ScaledPreview } from "../preview/ScaledPreview";
 import { useTheme } from "../hooks/useTheme";
 import { useWorkspace } from "../store/workspace";
 
@@ -60,7 +60,7 @@ export function LandingPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+      <header className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4">
         <Wordmark />
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="icon" onClick={toggle} aria-label="Toggle theme">
@@ -72,10 +72,10 @@ export function LandingPage() {
         </div>
       </header>
 
-      <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 lg:grid-cols-2">
+      <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-10 md:py-16 lg:grid-cols-2">
         <div>
           <p className="text-sm text-muted-foreground">Professional invoices. Zero friction.</p>
-          <h1 className="mt-3 max-w-xl text-4xl font-semibold tracking-tight md:text-5xl">
+          <h1 className="mt-3 max-w-xl text-[2rem] font-semibold tracking-tight sm:text-4xl md:text-5xl">
             Create beautiful invoices. For free.
           </h1>
           <p className="mt-4 max-w-lg text-base text-muted-foreground">
@@ -90,11 +90,9 @@ export function LandingPage() {
             </Button>
           </div>
         </div>
-        <div className="overflow-hidden rounded-2xl border border-border bg-muted p-4">
-          <div className="h-[420px] overflow-hidden">
-            <div className="origin-top-left scale-[0.48]">
-              <InvoicePreview invoice={sample} dateFormat="D MMM YYYY" />
-            </div>
+        <div className="max-w-full overflow-hidden rounded-2xl border border-border bg-muted p-3 sm:p-4">
+          <div className="max-h-[420px] overflow-hidden">
+            <ScaledPreview invoice={sample} dateFormat="D MMM YYYY" />
           </div>
         </div>
       </section>
@@ -109,10 +107,8 @@ export function LandingPage() {
             const preview = { ...sample, templateId: id };
             return (
               <article key={id} className="rounded-xl border border-border bg-surface p-4">
-                <div className="h-56 overflow-hidden rounded-lg border border-border bg-muted">
-                  <div className="origin-top-left scale-[0.28]">
-                    <InvoicePreview invoice={preview} dateFormat="D MMM YYYY" />
-                  </div>
+                <div className="h-56 max-w-full overflow-hidden rounded-lg border border-border bg-muted">
+                  <ScaledPreview invoice={preview} dateFormat="D MMM YYYY" />
                 </div>
                 <h3 className="mt-3 font-semibold">{TEMPLATE_META[id].name}</h3>
                 <p className="mt-1 text-sm text-muted-foreground">{TEMPLATE_META[id].summary}</p>
