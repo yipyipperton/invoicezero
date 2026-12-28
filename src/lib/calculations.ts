@@ -1,4 +1,4 @@
-import type { Invoice, InvoiceTotals } from "../types/models";
+import type { Invoice, InvoiceTotals, LineCalculation } from "../types/models";
 import { currencyDecimals } from "./currency";
 import {
   applyBps,
@@ -48,7 +48,7 @@ export function calculateInvoice(invoice: Invoice): InvoiceTotals {
 
   const taxableMinor = subtotalMinor - discountMinor;
 
-  const discountedLineAmounts = allocateDiscount(lines.map((line) => line.amountMinor), discountMinor, subtotalMinor);
+  const discountedLineAmounts = allocateDiscount(lines, discountMinor, subtotalMinor);
   let lineTaxMinor = 0n;
   lines.forEach((line, index) => {
     const taxableLine = discountedLineAmounts[index] ?? 0n;
@@ -96,25 +96,49 @@ export function calculateInvoice(invoice: Invoice): InvoiceTotals {
 }
 
 function allocateDiscount(
-  amounts: bigint[],
+  lines: Pick<LineCalculation, "id" | "amountMinor" | "taxRateBps">[],
   discountMinor: bigint,
   subtotalMinor: bigint,
 ): bigint[] {
-  if (discountMinor === 0n || subtotalMinor === 0n) {
-    return amounts.slice();
+  if (discountMinor === 0n || subtotalMinor <= 0n) {
+    return lines.map((line) => line.amountMinor);
   }
-  const allocated: bigint[] = [];
-  let remaining = discountMinor;
-  amounts.forEach((amount, index) => {
-    if (index === amounts.length - 1) {
-      allocated.push(amount - remaining);
-      return;
-    }
-    const share = (discountMinor * amount) / subtotalMinor;
-    allocated.push(amount - share);
-    remaining -= share;
+
+  // Largest-remainder allocation in integer minor units. Use mathematical
+  // floor (not BigInt's truncation toward zero) to preserve proportional
+  // signed shares for existing credit lines as well as positive lines.
+  // Zero-amount lines have zero remainder and cannot receive any discount.
+  const shares = lines.map((line, index) => {
+    const numerator = discountMinor * line.amountMinor;
+    const remainder = numerator % subtotalMinor;
+    const floor = numerator / subtotalMinor - (remainder < 0n ? 1n : 0n);
+    return {
+      index,
+      id: line.id,
+      taxRateBps: line.taxRateBps,
+      share: floor,
+      remainder: remainder < 0n ? remainder + subtotalMinor : remainder,
+    };
   });
-  return allocated;
+
+  let remaining = discountMinor - shares.reduce((sum, line) => sum + line.share, 0n);
+  const ranked = shares.filter((line) => line.remainder > 0n).sort((a, b) => {
+    if (a.remainder !== b.remainder) return a.remainder > b.remainder ? -1 : 1;
+    // Stable IDs break ties independently of the displayed line order.
+    if (a.id !== b.id) return a.id < b.id ? -1 : 1;
+    // Defensive tie-break for duplicate IDs from an imported invoice.
+    if (a.taxRateBps !== b.taxRateBps) return a.taxRateBps < b.taxRateBps ? -1 : 1;
+    return 0;
+  });
+  for (const line of ranked) {
+    if (remaining === 0n) break;
+    line.share += 1n;
+    remaining -= 1n;
+  }
+
+  // The shares sum exactly to the discount, and each rounded share is within
+  // one minor unit of its proportional share. Preserve original row order.
+  return shares.map((line) => lines[line.index].amountMinor - line.share);
 }
 
 export function totalsEqual(a: InvoiceTotals, b: InvoiceTotals): boolean {
