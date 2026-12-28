@@ -82,6 +82,101 @@ describe("invoice calculations", () => {
     expect(formatMoney(totals.grandTotalMinor, "JPY")).toContain("3,960");
   });
 
+  it("never allocates leftover discount to a free line, regardless of order", () => {
+    const paid = Array.from({ length: 6 }, (_, index) => ({
+      id: `paid-${index}`, description: "Sample", quantity: "1",
+      unitPrice: "10.01", taxRate: "0",
+    }));
+    const free = { id: "free", description: "Free sample", quantity: "1", unitPrice: "0", taxRate: "13" };
+    for (const lineItems of [[...paid, free], [free, ...paid]]) {
+      const totals = calculateInvoice(invoiceFixture({
+        currency: "CAD", lineItems, discountType: "fixed", discountValue: "0.05",
+      }));
+      expect(totals.subtotalMinor).toBe(6006n);
+      expect(totals.discountMinor).toBe(5n);
+      expect(totals.lines.find((line) => line.id === "free")?.taxMinor).toBe(0n);
+      expect(totals.taxMinor).toBe(0n);
+      expect(totals.grandTotalMinor).toBe(6001n);
+      expect(totals.balanceMinor).toBe(6001n);
+    }
+  });
+
+  it("uses stable line IDs to break equal remainders with different tax rates", () => {
+    const a = { id: "a", description: "A", quantity: "1", unitPrice: "0.05", taxRate: "10" };
+    const b = { id: "b", description: "B", quantity: "1", unitPrice: "0.05", taxRate: "0" };
+    for (const lineItems of [[a, b], [b, a]]) {
+      const totals = calculateInvoice(invoiceFixture({
+        lineItems, discountType: "fixed", discountValue: "0.01",
+      }));
+      expect(totals.lineTaxMinor).toBe(0n);
+      expect(totals.grandTotalMinor).toBe(9n);
+    }
+  });
+
+  it("awards leftover units by largest fractional share, not row position", () => {
+    const a = { id: "a", description: "A", quantity: "1", unitPrice: "0.05", taxRate: "10" };
+    const b = { id: "b", description: "B", quantity: "1", unitPrice: "0.01", taxRate: "0" };
+    for (const lineItems of [[a, b], [b, a]]) {
+      const totals = calculateInvoice(invoiceFixture({
+        lineItems, discountType: "fixed", discountValue: "0.01",
+      }));
+      expect(totals.lineTaxMinor).toBe(0n);
+      expect(totals.grandTotalMinor).toBe(5n);
+    }
+  });
+
+  it("keeps fully discounted positive lines at zero and leaves free lines untouched", () => {
+    const lines = [
+      { id: "paid", description: "Paid", quantity: "1", unitPrice: "0.03", taxRate: "100" },
+      { id: "free", description: "Free", quantity: "1", unitPrice: "0", taxRate: "100" },
+      { id: "tiny", description: "Tiny", quantity: "1", unitPrice: "0.01", taxRate: "100" },
+    ];
+    for (const lineItems of [lines, [...lines].reverse()]) {
+      const totals = calculateInvoice(invoiceFixture({
+        lineItems, discountType: "percent", discountValue: "100",
+      }));
+      expect(totals.taxableMinor).toBe(0n);
+      expect(totals.lines.every((line) => line.taxMinor === 0n)).toBe(true);
+      expect(totals.grandTotalMinor).toBe(0n);
+    }
+  });
+
+  it("preserves signed proportional allocation for credits and rounds deterministically", () => {
+    const lines = [
+      { id: "a", description: "Work", quantity: "1", unitPrice: "0.10", taxRate: "100" },
+      { id: "b", description: "Credit", quantity: "1", unitPrice: "-0.03", taxRate: "100" },
+      { id: "c", description: "Free", quantity: "1", unitPrice: "0", taxRate: "100" },
+    ];
+    for (const lineItems of [lines, [...lines].reverse()]) {
+      const totals = calculateInvoice(invoiceFixture({
+        lineItems, discountType: "fixed", discountValue: "0.02",
+      }));
+      expect(totals.taxableMinor).toBe(5n);
+      expect(totals.lines.find((line) => line.id === "a")?.taxMinor).toBe(7n);
+      expect(totals.lines.find((line) => line.id === "b")?.taxMinor).toBe(-2n);
+      expect(totals.lines.find((line) => line.id === "c")?.taxMinor).toBe(0n);
+      expect(totals.lineTaxMinor).toBe(5n);
+      expect(totals.grandTotalMinor).toBe(10n);
+    }
+  });
+
+  it("allocates minor units consistently for zero- and three-decimal currencies", () => {
+    for (const [currency, price, discount] of [["JPY", "5", "1"], ["BHD", "0.005", "0.001"]]) {
+      const lines = [
+        { id: "a", description: "A", quantity: "1", unitPrice: price, taxRate: "100" },
+        { id: "b", description: "B", quantity: "1", unitPrice: price, taxRate: "0" },
+      ];
+      for (const lineItems of [lines, [...lines].reverse()]) {
+        const totals = calculateInvoice(invoiceFixture({
+          currency, lineItems, discountType: "fixed", discountValue: discount,
+        }));
+        expect(totals.taxableMinor).toBe(9n);
+        expect(totals.lineTaxMinor).toBe(4n);
+        expect(totals.grandTotalMinor).toBe(13n);
+      }
+    }
+  });
+
   it("guards negative paid amounts", () => {
     const invoice = invoiceFixture({ amountPaid: "-12.00" });
     const totals = calculateInvoice(invoice);
